@@ -15,7 +15,7 @@ const takeaways=[
   {title:'证据层次',detail:'机制、节律编码与个体应答是不同层面的证据。'}
 ];
 const body=document.body,condition=body.dataset.condition,immediate=condition==='D_LOW',highValue=condition==='V_HIGH';
-const state={condition,scenarioShownAt:new Date().toISOString(),taskStartedAt:null,taskStartLatencyMs:null,answers:[],completedAt:null};
+const state={condition,scenarioShownAt:new Date().toISOString(),taskStartedAt:null,taskStartLatencyMs:null,answers:[],completedAt:null,exitedAt:null,exitPage:null};
 let startTime=performance.now(),questionIndex=0,selected=null,score=0;
 const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));}
@@ -109,6 +109,19 @@ function init(){
   };
   $('scenario-copy').innerHTML=highlightedCopy[condition]||body.dataset.scenario;
   $('acknowledgement-button').addEventListener('click',()=>show('intro'));
+  $('exit-button').addEventListener('click',()=>{
+    if(typeof $('exit-dialog').showModal==='function')$('exit-dialog').showModal();
+    else $('exit-dialog').setAttribute('open','');
+  });
+  $('continue-participation').addEventListener('click',()=>$('exit-dialog').close());
+  $('confirm-exit').addEventListener('click',()=>{
+    $('exit-dialog').close();
+    state.exitedAt=new Date().toISOString();
+    state.exitPage=document.querySelector('.screen.active')?.id||null;
+    window.__demoData=state;
+    show('exit');
+    window.dispatchEvent(new CustomEvent('study:task-exit',{detail:{...state}}));
+  });
   $('start-button').addEventListener('click',()=>{
     state.taskStartedAt=new Date().toISOString();
     state.taskStartLatencyMs=Math.round(performance.now()-startTime);
