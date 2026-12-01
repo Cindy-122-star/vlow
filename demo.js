@@ -17,23 +17,24 @@ const takeaways=[
 const body=document.body,condition=body.dataset.condition,immediate=condition==='D_LOW',highValue=condition==='V_HIGH';
 const state={condition,scenarioShownAt:new Date().toISOString(),taskStartedAt:null,taskStartLatencyMs:null,answers:[],completedAt:null,exitedAt:null,exitPage:null};
 let startTime=performance.now(),questionIndex=0,selected=null,score=0;
+let studyCursor=null;
 const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));}
 function initStudyCursor(){
-  const cursor=document.createElement('div');
-  cursor.className='study-cursor';
-  cursor.setAttribute('aria-hidden','true');
-  document.body.appendChild(cursor);
+  studyCursor=document.createElement('div');
+  studyCursor.className='study-cursor';
+  studyCursor.setAttribute('aria-hidden','true');
+  document.body.appendChild(studyCursor);
   document.body.classList.add('study-cursor-enabled');
   document.addEventListener('pointermove',event=>{
-    cursor.style.left=`${event.clientX}px`;
-    cursor.style.top=`${event.clientY}px`;
-    cursor.classList.add('visible');
+    studyCursor.style.left=`${event.clientX}px`;
+    studyCursor.style.top=`${event.clientY}px`;
+    studyCursor.classList.add('visible');
   });
-  document.addEventListener('pointerdown',()=>cursor.classList.add('pressed'));
-  document.addEventListener('pointerup',()=>cursor.classList.remove('pressed'));
-  document.addEventListener('pointercancel',()=>cursor.classList.remove('pressed'));
-  document.addEventListener('pointerleave',()=>cursor.classList.remove('visible'));
+  document.addEventListener('pointerdown',()=>studyCursor.classList.add('pressed'));
+  document.addEventListener('pointerup',()=>studyCursor.classList.remove('pressed'));
+  document.addEventListener('pointercancel',()=>studyCursor.classList.remove('pressed'));
+  document.addEventListener('pointerleave',()=>studyCursor.classList.remove('visible'));
 }
 function renderQuestion(){
   if(questionIndex>=questions.length){finishTask();return;}
@@ -109,9 +110,14 @@ function init(){
   };
   $('scenario-copy').innerHTML=highlightedCopy[condition]||body.dataset.scenario;
   $('acknowledgement-button').addEventListener('click',()=>show('intro'));
+  $('exit-dialog').addEventListener('close',()=>{
+    if(studyCursor)document.body.appendChild(studyCursor);
+  });
   $('exit-button').addEventListener('click',()=>{
-    if(typeof $('exit-dialog').showModal==='function')$('exit-dialog').showModal();
-    else $('exit-dialog').setAttribute('open','');
+    const dialog=$('exit-dialog');
+    if(typeof dialog.showModal==='function')dialog.showModal();
+    else dialog.setAttribute('open','');
+    if(studyCursor)dialog.appendChild(studyCursor);
   });
   $('continue-participation').addEventListener('click',()=>$('exit-dialog').close());
   $('confirm-exit').addEventListener('click',()=>{
